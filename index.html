@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101522">
+<title>Барабулька — инженерная лаборатория</title>
+
+<style>
+:root {
+    --bg:#0b1020;
+    --panel:#151e32;
+    --panel2:#1c2942;
+    --text:#edf3ff;
+    --muted:#91a2c2;
+    --accent:#70e1c1;
+    --blue:#79aaff;
+    --purple:#b99aff;
+    --border:#2b3a58;
+    --danger:#ff7777;
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    background:
+        radial-gradient(circle at 10% 0%,#1b3150 0,transparent 35%),
+        var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+button,input,select {font:inherit}
+
+button {
+    border:0;
+    cursor:pointer;
+    color:var(--text);
+}
+
+header {
+    padding:25px 18px 18px;
+    background:linear-gradient(120deg,#1b3150,#18223a);
+    border-bottom:1px solid var(--border);
+}
+
+.logo {
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:-1px;
+}
+
+.logo span {color:var(--accent)}
+
+.subtitle {
+    color:var(--muted);
+    margin-top:5px;
+    font-size:13px;
+}
+
+.container {
+    max-width:1100px;
+    margin:auto;
+    padding:15px;
+}
+
+nav {
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:12px 0;
+    scrollbar-width:none;
+}
+
+nav button {
+    flex-shrink:0;
+    padding:12px 15px;
+    border-radius:14px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    font-weight:700;
+}
+
+nav button.active {
+    background:var(--accent);
+    color:#092018;
+}
+
+.page {display:none}
+.page.active {display:block}
+
+.card {
+    background:linear-gradient(145deg,var(--panel),#121a2c);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:15px;
+    box-shadow:0 12px 35px #0002;
+}
+
+h2 {
+    margin:0 0 15px;
+    font-size:22px;
+}
+
+h3 {
+    margin:18px 0 10px;
+    color:var(--accent);
+}
+
+.muted {color:var(--muted)}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:12px;
+}
+
+.primary {
+    background:var(--accent);
+    color:#092018;
+    padding:12px 16px;
+    border-radius:12px;
+    font-weight:800;
+}
+
+.secondary {
+    background:var(--panel2);
+    border:1px solid var(--border);
+    padding:11px 14px;
+    border-radius:12px;
+}
+
+input,select {
+    width:100%;
+    background:#0c1425;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:12px;
+    border-radius:11px;
+    outline:none;
+}
+
+input:focus,select:focus {
+    border-color:var(--accent);
+}
+
+label {
+    display:block;
+    color:var(--muted);
+    font-size:13px;
+    margin:10px 0 6px;
+}
+
+.result {
+    color:var(--accent);
+    font-size:20px;
+    font-weight:800;
+    overflow-wrap:anywhere;
+}
+
+.small {font-size:12px;color:var(--muted)}
+
+hr {
+    border:0;
+    border-top:1px solid var(--border);
+    margin:17px 0;
+}
+
+/* КАЛЬКУЛЯТОР */
+
+.calc-display {
+    background:#080e1b;
+    border:1px solid var(--border);
+    border-radius:17px;
+    padding:17px;
+    min-height:115px;
+    margin-bottom:13px;
+}
+
+#calcExpression {
+    color:var(--muted);
+    min-height:24px;
+    overflow-wrap:anywhere;
+}
+
+#calcResult {
+    font-size:32px;
+    font-weight:800;
+    text-align:right;
+    margin-top:12px;
+    overflow-wrap:anywhere;
+}
+
+.calc-grid {
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:7px;
+}
+
+.calc-grid button {
+    min-height:49px;
+    border-radius:12px;
+    background:var(--panel2);
+    font-weight:700;
+    font-size:15px;
+    border:1px solid var(--border);
+}
+
+.calc-grid button.operator {color:var(--accent)}
+.calc-grid button.function {color:var(--blue)}
+.calc-grid button.equal {
+    background:var(--accent);
+    color:#092018;
+}
+.calc-grid button.clear {color:var(--danger)}
+
+.calc-options {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:12px;
+}
+
+.history-item {
+    padding:9px 0;
+    border-bottom:1px solid var(--border);
+    color:var(--muted);
+    font-size:13px;
+}
+
+/* ТРИГОНОМЕТРИЯ */
+
+canvas {
+    width:100%;
+    display:block;
+    background:#091222;
+    border:1px solid var(--border);
+    border-radius:15px;
+    touch-action:pan-y;
+}
+
+.slider {
+    accent-color:var(--accent);
+    padding:0;
+}
+
+.angle-value {
+    font-size:26px;
+    color:var(--accent);
+    font-weight:900;
+}
+
+.values {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:9px;
+}
+
+.value-box {
+    background:#0c1425;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:12px;
+}
+
+.value-box strong {
+    display:block;
+    color:var(--accent);
+    font-size:19px;
+    margin-top:5px;
+}
+
+/* ФИЗИКА */
+
+.formula {
+    padding:13px;
+    background:#0c1425;
+    border:1px solid var(--border);
+    border-radius:13px;
+    margin:9px 0;
+}
+
+.formula-name {
+    font-weight:800;
+    margin-bottom:7px;
+}
+
+.formula-math {
+    color:var(--accent);
+    font-size:19px;
+    font-weight:700;
+    overflow-wrap:anywhere;
+}
+
+.formula-desc {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:6px;
+}
+
+.tag {
+    display:inline-block;
+    background:#243653;
+    padding:5px 9px;
+    border-radius:8px;
+    font-size:11px;
+    color:#bcd3ff;
+    margin-bottom:7px;
+}
+
+/* ИГРА */
+
+#gameCanvas {
+    max-width:600px;
+    margin:auto;
+    background:#101c2a;
+}
+
+.game-controls {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    max-width:340px;
+    margin:12px auto;
+}
+
+.game-controls button {
+    padding:15px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:13px;
+    font-size:20px;
+}
+
+footer {
+    color:var(--muted);
+    text-align:center;
+    padding:25px;
+    font-size:12px;
+}
+
+@media(min-width:700px) {
+    .calc-layout {
+        display:grid;
+        grid-template-columns:1.4fr 1fr;
+        gap:15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🚀 БАРАБУЛЬКА <span>LAB</span></div>
+    <div class="subtitle">Инженерная лаборатория · математика · физика · игры</div>
+</header>
+
+<div class="container">
+
+<nav>
+    <button class="active" onclick="showPage('home',this)">⌂ Главная</button>
+    <button onclick="showPage('calculator',this)">🧮 Калькулятор</button>
+    <button onclick="showPage('trig',this)">◉ Тригонометрия</button>
+    <button onclick="showPage('physics',this)">⚡ Физика</button>
+    <button onclick="showPage('game',this)">🎮 Игра</button>
+    <button onclick="showPage('converter',this)">⇄ Конвертер</button>
+    <button onclick="showPage('reference',this)">📚 Справочник</button>
+</nav>
+
+<!-- ГЛАВНАЯ -->
+
+<section id="home" class="page active">
+    <div class="card">
+        <h2>Добро пожаловать в лабораторию!</h2>
+        <p class="muted">
+            Все инструменты для учёбы, расчётов и экспериментов
+            собраны в одном месте.
+        </p>
+        <div class="grid">
+            <div class="card">
+                <h3>🧮 Инженерный калькулятор</h3>
+                <p class="muted">Тригонометрия, логарифмы, степени, корни и многое другое.</p>
+                <button class="primary" onclick="showPage('calculator')">Открыть</button>
+            </div>
+            <div class="card">
+                <h3>◉ Тригонометрическая окружность</h3>
+                <p class="muted">Вращай угол и наблюдай за синусом и косинусом.</p>
+                <button class="primary" onclick="showPage('trig')">Открыть</button>
+            </div>
+            <div class="card">
+                <h3>⚡ Физический справочник</h3>
+                <p class="muted">Механика, электричество, оптика, термодинамика.</p>
+                <button class="primary" onclick="showPage('physics')">Открыть</button>
+            </div>
+            <div class="card">
+                <h3>🎮 Танковая игрулька</h3>
+                <p class="muted">Управляй танком и набирай очки.</p>
+                <button class="primary" onclick="showPage('game')">Играть</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- КАЛЬКУЛЯТОР -->
+
+<section id="calculator" class="page">
+    <div class="card">
+        <h2>🧮 Инженерный калькулятор</h2>
+
+        <div class="calc-options">
+            <div>
+                <label>Угловой режим</label>
+                <select id="angleMode">
+                    <option value="DEG">Градусы (DEG)</option>
+                    <option value="RAD">Радианы (RAD)</option>
+                </select>
+            </div>
+            <div>
+                <label>Точность результата</label>
+                <select id="precision">
+                    <option value="6">6 знаков</option>
+                    <option value="10">10 знаков</option>
+                    <option value="14">14 знаков</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="calc-layout">
+            <div>
+                <div class="calc-display">
+                    <div id="calcExpression">Введите выражение</div>
+                    <div id="calcResult">0</div>
+                </div>
+
+                <div class="calc-grid" id="calcButtons"></div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <h3>Память</h3>
+                    <div class="result" id="memoryValue">0</div>
+                    <div class="grid">
+                        <button class="secondary" onclick="memoryAdd()">M+</button>
+                        <button class="secondary" onclick="memorySubtract()">M−</button>
+                        <button class="secondary" onclick="memoryRecall()">MR</button>
+                        <button class="secondary" onclick="memoryClear()">MC</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>История вычислений</h3>
+                    <div id="calcHistory" class="small">Пока пусто</div>
+                    <button class="secondary" onclick="clearHistory()">Очистить историю</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="small">
+            Поддерживаются: sin, cos, tan, cot, asin, acos, atan,
+            acot, sinh, cosh, tanh, ln, log, √, x², x³, факториал,
+            π, e, степени и скобки.
+        </p>
+    </div>
+</section>
+
+<!-- ТРИГОНОМЕТРИЯ -->
+
+<section id="trig" class="page">
+    <div class="card">
+        <h2>◉ Интерактивная тригонометрическая окружность</h2>
+        <p class="muted">Передвигай ползунок или нажимай на окружность.</p>
+
+        <canvas id="circleCanvas" width="600" height="460"></canvas>
+
+        <div class="card">
+            <div class="angle-value" id="angleLabel">45°</div>
+            <label>Угол вращения</label>
+            <input class="slider" id="angleSlider" type="range"
+                   min="-360" max="360" value="45" step="1">
+
+            <div class="grid">
+                <button class="secondary" onclick="changeAngle(-15)">−15°</button>
+                <button class="secondary" onclick="changeAngle(-1)">−1°</button>
+                <button class="secondary" onclick="changeAngle(1)">+1°</button>
+                <button class="secondary" onclick="changeAngle(15)">+15°</button>
+                <button class="secondary" onclick="changeAngle(90)">+90°</button>
+                <button class="secondary" onclick="changeAngle(0,true)">Сброс</button>
+            </div>
+        </div>
+
+        <div class="values">
+            <div class="value-box">sin(α)<strong id="sinValue">0.7071</strong></div>
+            <div class="value-box">cos(α)<strong id="cosValue">0.7071</strong></div>
+            <div class="value-box">tan(α)<strong id="tanValue">1</strong></div>
+            <div class="value-box">cot(α)<strong id="cotValue">1</strong></div>
+            <div class="value-box">Радианы<strong id="radValue">0.7854</strong></div>
+            <div class="value-box">Координаты<strong id="coordValue">(0.707; 0.707)</strong></div>
+        </div>
+    </div>
+</section>
+
+<!-- ФИЗИКА -->
+
+<section id="physics" class="page">
+    <div class="card">
+        <h2>⚡ Большой справочник формул физики</h2>
+        <input id="formulaSearch" placeholder="🔍 Поиск формулы или темы..."
+               oninput="renderFormulas()">
+
+        <div id="formulaList"></div>
+    </div>
+</section>
+
+<!-- ИГРА -->
+
+<section id="game" class="page">
+    <div class="card">
+        <h2>🎮 Танковая игрулька-барабулька</h2>
+        <p class="muted">Управляй танком, уклоняйся от препятствий и набирай очки.</p>
+
+        <div class="grid">
+            <div class="value-box">Очки<strong id="score">0</strong></div>
+            <div class="value-box">Состояние<strong id="gameStatus">Готов</strong></div>
+        </div>
+
+        <canvas id="gameCanvas" width="600" height="420"></canvas>
+
+        <div class="game-controls">
+            <span></span>
+            <button onpointerdown="moveTank(0,-1)">▲</button>
+            <span></span>
+            <button onpointerdown="moveTank(-1,0)">◀</button>
+            <button onclick="shoot()">🔥</button>
+            <button onpointerdown="moveTank(1,0)">▶</button>
+            <span></span>
+            <button onpointerdown="moveTank(0,1)">▼</button>
+            <span></span>
+        </div>
+
+        <div class="grid">
+            <button class="primary" onclick="startGame()">Начать игру</button>
+            <button class="secondary" onclick="resetGame()">Заново</button>
+        </div>
+        <p class="small">На компьютере также работают стрелки клавиатуры и пробел.</p>
+    </div>
+</section>
+
+<!-- КОНВЕРТЕР -->
+
+<section id="converter" class="page">
+    <div class="card">
+        <h2>⇄ Инженерный конвертер единиц</h2>
+
+        <label>Категория</label>
+        <select id="convertType" onchange="updateUnits()">
+            <option value="length">Длина</option>
+            <option value="mass">Масса</option>
+            <option value="time">Время</option>
+            <option value="speed">Скорость</option>
+            <option value="area">Площадь</option>
+            <option value="volume">Объём</option>
+            <option value="temperature">Температура</option>
+            <option value="pressure">Давление</option>
+            <option value="energy">Энергия</option>
+            <option value="power">Мощность</option>
+        </select>
+
+        <label>Значение</label>
+        <input type="number" id="convertInput" value="1" oninput="convert()">
+
+        <div class="grid">
+            <div>
+                <label>Из</label>
+                <select id="unitFrom" onchange="convert()"></select>
+            </div>
+            <div>
+                <label>В</label>
+                <select id="unitTo" onchange="convert()"></select>
+            </div>
+        </div>
+
+        <hr>
+        <h3>Результат</h3>
+        <div class="result" id="convertResult">100 см</div>
+    </div>
+</section>
+
+<!-- СПРАВОЧНИК -->
+
+<section id="reference" class="page">
+    <div class="card">
+        <h2>📚 Математический справочник</h2>
+
+        <h3>Основные константы</h3>
+        <div class="formula">π = 3.14159265358979323846...</div>
+        <div class="formula">e = 2.71828182845904523536...</div>
+        <div class="formula">Золотое сечение φ ≈ 1.6180339887</div>
+        <div class="formula">√2 ≈ 1.4142135624</div>
+
+        <h3>Тригонометрические тождества</h3>
+        <div class="formula">sin²(x) + cos²(x) = 1</div>
+        <div class="formula">tg(x) = sin(x) / cos(x)</div>
+        <div class="formula">ctg(x) = cos(x) / sin(x)</div>
+        <div class="formula">1 + tg²(x) = 1 / cos²(x)</div>
+        <div class="formula">1 + ctg²(x) = 1 / sin²(x)</div>
+
+        <h3>Геометрия</h3>
+        <div class="formula">Площадь квадрата: S = a²</div>
+        <div class="formula">Площадь прямоугольника: S = ab</div>
+        <div class="formula">Площадь треугольника: S = ah / 2</div>
+        <div class="formula">Площадь круга: S = πr²</div>
+        <div class="formula">Длина окружности: C = 2πr</div>
+        <div class="formula">Объём шара: V = 4πr³ / 3</div>
+        <div class="formula">Объём цилиндра: V = πr²h</div>
+        <div class="formula">Теорема Пифагора: a² + b² = c²</div>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    БАРАБУЛЬКА LAB · Учись, исследуй, экспериментируй 🚀
+</footer>
+
+<script>
+
+/* ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ */
+
+function showPage(id,button) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+
+    document.getElementById(id).classList.add('active');
+
+    if(button) button.classList.add('active');
+
+    if(id==='trig') drawCircle();
+    if(id==='game') drawGame();
+}
+
+/* КАЛЬКУЛЯТОР */
+
+let expression='';
+let lastResult=0;
+let memory=0;
+let history=[];
+
+const keys=[
+    ['AC','clear'],['⌫','delete'],['(', 'function'],[')','function'],['÷','operator'],
+    ['sin','function'],['cos','function'],['tan','function'],['cot','function'],['×','operator'],
+    ['asin','function'],['acos','function'],['atan','function'],['acot','function'],['−','operator'],
+    ['sinh','function'],['cosh','function'],['tanh','function'],['√','function'],['+','operator'],
+    ['ln','function'],['log','function'],['x²','function'],['x³','function'],['^','operator'],
+    ['7'],['8'],['9'],['π','function'],['e','function'],
+    ['4'],['5'],['6'],['!','function'],['%','function'],
+    ['1'],['2'],['3'],['Ans','function'],['=','equal'],
+    ['0'],['.'],['±','function'],['00'],['=','equal']
+];
+
+const calcButtons=document.getElementById('calcButtons');
+
+keys.forEach(([key,type])=>{
+    const button=document.createElement('button');
+    button.textContent=key;
+    if(type) button.classList.add(type);
+    button.onclick=()=>pressKey(key);
+    calcButtons.appendChild(button);
+});
+
+function pressKey(key) {
+    if(key==='AC') {
+        expression='';
+        updateCalc();
+        return;
+    }
+
+    if(key==='⌫') {
+        expression=expression.slice(0,-1);
+        updateCalc();
+        return;
+    }
+
+    if(key==='=') {
+        calculate();
+        return;
+    }
+
+    if(key==='±') {
+        expression='-('+expression+')';
+        updateCalc();
+        return;
+    }
+
+    const replacements={
+        '×':'*',
+        '÷':'/',
+        '−':'-',
+        'π':'PI',
+        'e':'E',
+        '√':'sqrt(',
+        'x²':'^2',
+        'x³':'^3',
+        'Ans':'ANS',
+        '!':'!',
+        '%':'%'
+    };
+
+    if(['sin','cos','tan','cot','asin','acos','atan','acot',
+        'sinh','cosh','tanh','ln','log'].includes(key)) {
+        expression+=key+'(';
+    } else {
+        expression+=replacements[key]??key;
+    }
+
+    updateCalc();
+}
+
+function factorial(n) {
+    if(!Number.isInteger(n)||n<0||n>170) throw Error('Факториал доступен для целых чисел от 0 до 170');
+    let r=1;
+    for(let i=2;i<=n;i++) r*=i;
+    return r;
+}
+
+function calculate() {
+    try {
+        let s=expression;
+
+        s=s.replace(/PI/g,'Math.PI')
+           .replace(/\bE\b/g,'Math.E')
+           .replace(/\bANS\b/g,'lastResult');
+
+        const mode=document.getElementById('angleMode').value;
+
+        const toRad=x=>mode==='DEG'?x*Math.PI/180:x;
+        const fromRad=x=>mode==='DEG'?x*180/Math.PI:x;
+
+        const funcs={
+            sin:x=>Math.sin(toRad(x)),
+            cos:x=>Math.cos(toRad(x)),
+            tan:x=>Math.tan(toRad(x)),
+            cot:x=>1/Math.tan(toRad(x)),
+            asin:x=>fromRad(Math.asin(x)),
+            acos:x=>fromRad(Math.acos(x)),
+            atan:x=>fromRad(Math.atan(x)),
+            acot:x=>fromRad(Math.atan(1/x)),
+            sinh:x=>Math.sinh(x),
+            cosh:x=>Math.cosh(x),
+            tanh:x=>Math.tanh(x),
+            ln:x=>Math.log(x),
+            log:x=>Math.log10(x),
+            sqrt:x=>Math.sqrt(x),
+            abs:x=>Math.abs(x),
+            floor:x=>Math.floor(x),
+            ceil:x=>Math.ceil(x),
+            round:x=>Math.round(x),
+            exp:x=>Math.exp(x),
+            fact:x=>factorial(x)
+        };
+
+        s=s.replace(/\^/g,'**');
+        s=s.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+        s=s.replace(/(\d+(?:\.\d+)?)!/g,'fact($1)');
+
+        const fn=new Function(
+            'Math','PI','E','lastResult',
+            ...Object.keys(funcs),
+            '"use strict"; return ('+s+');'
+        );
+
+        const result=fn(
+            Math,Math.PI,Math.E,lastResult,
+            ...Object.values(funcs)
+        );
+
+        if(typeof result!=='number'||!Number.isFinite(result))
+            throw Error('Некорректный результат');
+
+        lastResult=result;
+
+        const precision=Number(document.getElementById('precision').value);
+        const shown=Number(result.toPrecision(precision)).toString();
+
+        document.getElementById('calcExpression').textContent=expression+' =';
+        document.getElementById('calcResult').textContent=shown;
+
+        history.unshift(expression+' = '+shown);
+        history=history.slice(0,20);
+        renderHistory();
+
+        expression=String(result);
+    } catch(e) {
+        document.getElementById('calcResult').textContent='Ошибка';
+        document.getElementById('calcExpression').textContent=e.message;
+    }
+}
+
+function updateCalc() {
+    document.getElementById('calcExpression').textContent=expression||'Введите выражение';
+    document.getElementById('calcResult').textContent=expression||'0';
+}
+
+function renderHistory() {
+    document.getElementById('calcHistory').innerHTML=
+        history.map(x=>'<div class="history-item">'+x+'</div>').join('');
+}
+
+function clearHistory() {
+    history=[];
+    renderHistory();
+}
+
+function memoryAdd() {
+    memory+=lastResult;
+    updateMemory();
+}
+
+function memorySubtract() {
+    memory-=lastResult;
+    updateMemory();
+}
+
+function memoryRecall() {
+    expression+=String(memory);
+    updateCalc();
+}
+
+function memoryClear() {
+    memory=0;
+    updateMemory();
+}
+
+function updateMemory() {
+    document.getElementById('memoryValue').textContent=memory;
+}
+
+/* ТРИГОНОМЕТРИЧЕСКАЯ ОКРУЖНОСТЬ */
+
+const circleCanvas=document.getElementById('circleCanvas');
+const circleCtx=circleCanvas.getContext('2d');
+const angleSlider=document.getElementById('angleSlider');
+
+let angle=45;
+
+function changeAngle(amount,reset=false) {
+    angle=reset?0:Math.max(-360,Math.min(360,angle+amount));
+    angleSlider.value=angle;
+    updateCircle();
+}
+
+angleSlider.addEventListener('input',()=>{
+    angle=Number(angleSlider.value);
+    updateCircle();
+});
+
+function updateCircle() {
+    const rad=angle*Math.PI/180;
+
+    const sin=Math.sin(rad);
+    const cos=Math.cos(rad);
+    const tan=Math.tan(rad);
+    const cot=1/tan;
+
+    document.getElementById('angleLabel').textContent=angle+'°';
+    document.getElementById('sinValue').textContent=sin.toFixed(5);
+    document.getElementById('cosValue').textContent=cos.toFixed(5);
+    document.getElementById('tanValue').textContent=
+        Math.abs(cos)<1e-10?'не определён':tan.toFixed(5);
+    document.getElementById('cotValue').textContent=
+        Math.abs(sin)<1e-10?'не определён':cot.toFixed(5);
+    document.getElementById('radValue').textContent=rad.toFixed(5);
+    document.getElementById('coordValue').textContent=
+        '('+cos.toFixed(3)+'; '+sin.toFixed(3)+')';
+
+    drawCircle();
+}
+
+function drawCircle() {
+    if(!circleCtx) return;
+
+    const w=circleCanvas.width;
+    const h=circleCanvas.height;
+    const cx=w/2;
+    const cy=h/2;
+    const r=155;
+
+    circleCtx.clearRect(0,0,w,h);
+
+    circleCtx.strokeStyle='#263956';
+    circleCtx.lineWidth=1;
+
+    for(let i=-2;i<=2;i++) {
+        circleCtx.beginPath();
+        circleCtx.moveTo(cx+i*r/2,30);
+        circleCtx.lineTo(cx+i*r/2,h-30);
+        circleCtx.stroke();
+
+        circleCtx.beginPath();
+        circleCtx.moveTo(30,cy+i*r/2);
+        circleCtx.lineTo(w-30,cy+i*r/2);
+        circleCtx.stroke();
+    }
+
+    circleCtx.strokeStyle='#91a2c2';
+    circleCtx.lineWidth=2;
+
+    circleCtx.beginPath();
+    circleCtx.moveTo(25,cy);
+    circleCtx.lineTo(w-25,cy);
+    circleCtx.stroke();
+
+    circleCtx.beginPath();
+    circleCtx.moveTo(cx,25);
+    circleCtx.lineTo(cx,h-25);
+    circleCtx.stroke();
+
+    circleCtx.strokeStyle='#70e1c1';
+    circleCtx.lineWidth=3;
+    circleCtx.beginPath();
+    circleCtx.arc(cx,cy,r,0,Math.PI*2);
+    circleCtx.stroke();
+
+    const a=angle*Math.PI/180;
+    const x=cx+r*Math.cos(a);
+    const y=cy-r*Math.sin(a);
+
+    circleCtx.strokeStyle='#b99aff';
+    circleCtx.lineWidth=2;
+    circleCtx.setLineDash([6,6]);
+
+    circleCtx.beginPath();
+    circleCtx.moveTo(x,y);
+    circleCtx.lineTo(x,cy);
+    circleCtx.stroke();
+
+    circleCtx.beginPath();
+    circleCtx.moveTo(x,y);
+    circleCtx.lineTo(cx,y);
+    circleCtx.stroke();
+
+    circleCtx.setLineDash([]);
+
+    circleCtx.strokeStyle='#79aaff';
+    circleCtx.lineWidth=4;
+    circleCtx.beginPath();
+    circleCtx.moveTo(cx,cy);
+    circleCtx.lineTo(x,y);
+    circleCtx.stroke();
+
+    circleCtx.fillStyle='#70e1c1';
+    circleCtx.beginPath();
+    circleCtx.arc(x,y,8,0,Math.PI*2);
+    circleCtx.fill();
+
+    circleCtx.fillStyle='#edf3ff';
+    circleCtx.font='16px sans-serif';
+    circleCtx.fillText('X / cos',w-90,cy-12);
+    circleCtx.fillText('Y / sin',cx+10,35);
+    circleCtx.fillText('0',cx+10,cy+20);
+
+    circleCtx.fillStyle='#79aaff';
+    circleCtx.fillText('('+Math.cos(a).toFixed(2)+
+        '; '+Math.sin(a).toFixed(2)+')',x+12,y-12);
+
+    circleCtx.strokeStyle='#b99aff';
+    circleCtx.lineWidth=3;
+    circleCtx.beginPath();
+    circleCtx.arc(cx,cy,45,-a,0);
+    circleCtx.stroke();
+}
+
+circleCanvas.addEventListener('pointerdown',event=>{
+    const rect=circleCanvas.getBoundingClientRect();
+    const x=(event.clientX-rect.left)/rect.width*circleCanvas.width;
+    const y=(event.clientY-rect.top)/rect.height*circleCanvas.height;
+
+    angle=Math.round(Math.atan2(circleCanvas.height/2-y,
+        x-circleCanvas.width/2)*180/Math.PI);
+
+    angleSlider.value=angle;
+    updateCircle();
+});
+
+/* ФИЗИЧЕСКИЕ ФОРМУЛЫ */
+
+const formulas=[
+['Механика','Скорость','v = s / t','Путь, делённый на время.'],
+['Механика','Ускорение','a = (v − v₀) / t','Изменение скорости за время.'],
+['Механика','Равномерное движение','s = vt','Путь при постоянной скорости.'],
+['Механика','Движение с ускорением','s = v₀t + at² / 2','Перемещение при постоянном ускорении.'],
+['Механика','Скорость при ускорении','v = v₀ + at','Скорость в момент времени t.'],
+['Механика','Второй закон Ньютона','F = ma','Сила равна произведению массы и ускорения.'],
+['Механика','Сила тяжести','F = mg','g ≈ 9.81 м/с² у поверхности Земли.'],
+['Механика','Вес тела','P = mg','Для тела без вертикального ускорения.'],
+['Механика','Импульс','p = mv','Импульс тела.'],
+['Механика','Работа','A = Fs cos(α)','Работа постоянной силы.'],
+['Механика','Мощность','N = A / t','Работа за единицу времени.'],
+['Механика','Кинетическая энергия','Eₖ = mv² / 2','Энергия движения.'],
+['Механика','Потенциальная энергия','Eₚ = mgh','Энергия положения в поле тяжести.'],
+['Механика','Закон Гука','F = kx','Модуль силы упругости.'],
+['Механика','Центростремительное ускорение','a = v² / r','Ускорение при движении по окружности.'],
+['Механика','Период вращения','T = 1 / f','Период и частота.'],
+['Механика','Центростремительная сила','F = mv² / r','Результирующая сила к центру окружности.'],
+['Механика','Плотность','ρ = m / V','Масса единицы объёма.'],
+['Механика','Давление','p = F / S','Сила, действующая на единицу площади.'],
+['Механика','Гидростатическое давление','p = ρgh','Давление жидкости на глубине h.'],
+['Механика','Архимедова сила','Fₐ = ρgV','Выталкивающая сила.'],
+['Механика','КПД','η = Aполезн / Aзатрач × 100%','Отношение полезной работы к затраченной.'],
+
+['Термодинамика','Количество теплоты','Q = cmΔT','Нагревание или охлаждение вещества.'],
+['Термодинамика','Теплота плавления','Q = λm','Энергия плавления.'],
+['Термодинамика','Теплота парообразования','Q = Lm','Энергия парообразования.'],
+['Термодинамика','Уравнение состояния газа','pV = nRT','Уравнение идеального газа.'],
+['Термодинамика','Первый закон термодинамики','Q = ΔU + A','Теплота идёт на изменение внутренней энергии и работу.'],
+['Термодинамика','Внутренняя энергия одноатомного газа','U = 3nRT / 2','Внутренняя энергия идеального одноатомного газа.'],
+['Термодинамика','КПД тепловой машины','η = (Q₁ − Q₂) / Q₁','КПД тепловой машины.'],
+
+['Электричество','Закон Ома','I = U / R','Сила тока через напряжение и сопротивление.'],
+['Электричество','Напряжение','U = IR','Напряжение на участке цепи.'],
+['Электричество','Сопротивление','R = ρl / S','Сопротивление проводника.'],
+['Электричество','Мощность тока','P = UI','Электрическая мощность.'],
+['Электричество','Работа тока','A = UIt','Работа электрического тока.'],
+['Электричество','Закон Джоуля — Ленца','Q = I²Rt','Количество теплоты в проводнике.'],
+['Электричество','Заряд','q = It','Заряд при постоянном токе.'],
+['Электричество','Ёмкость конденсатора','C = q / U','Электрическая ёмкость.'],
+['Электричество','Энергия конденсатора','W = CU² / 2','Энергия электрического поля конденсатора.'],
+['Электричество','Закон Кулона','F = k|q₁q₂| / r²','Взаимодействие точечных зарядов.'],
+
+['Магнетизм','Сила Ампера','F = BIl sin(α)','Сила на проводник с током в магнитном поле.'],
+['Магнетизм','Сила Лоренца','F = |q|vB sin(α)','Сила на движущийся заряд.'],
+['Магнетизм','Магнитный поток','Φ = BS cos(α)','Магнитный поток через плоскую поверхность.'],
+['Магнетизм','ЭДС индукции','ε = −ΔΦ / Δt','Закон электромагнитной индукции.'],
+
+['Колебания и волны','Период колебаний','T = 1 / f','Период и частота колебаний.'],
+['Колебания и волны','Частота','f = 1 / T','Количество колебаний за секунду.'],
+['Колебания и волны','Период маятника','T = 2π√(l / g)','Математический маятник при малых колебаниях.'],
+['Колебания и волны','Пружинный маятник','T = 2π√(m / k)','Период пружинного маятника.'],
+['Колебания и волны','Длина волны','λ = v / f','Длина волны.'],
+['Колебания и волны','Скорость волны','v = λf','Скорость распространения волны.'],
+
+['Оптика','Показатель преломления','n = c / v','Отношение скорости света в вакууме к скорости в среде.'],
+['Оптика','Закон преломления','n₁ sin(α) = n₂ sin(β)','Закон Снеллиуса.'],
+['Оптика','Формула тонкой линзы','1 / F = 1 / d + 1 / f','Фокусное расстояние и расстояния до предмета и изображения.'],
+['Оптика','Увеличение линзы','Γ = H / h = f / d','Линейное увеличение по модулю.'],
+
+['Современная физика','Энергия фотона','E = hν','Энергия фотона.'],
+['Современная физика','Эквивалентность массы и энергии','E = mc²','Формула Эйнштейна.'],
+['Современная физика','Длина волны де Бройля','λ = h / p','Волновые свойства частиц.']
+];
+
+function renderFormulas() {
+    const q=document.getElementById('formulaSearch').value.toLowerCase();
+    const list=document.getElementById('formulaList');
+
+    const filtered=formulas.filter(f=>f.join(' ').toLowerCase().includes(q));
+
+    list.innerHTML=filtered.map(f=>`
+        <div class="formula">
+            <span class="tag">${f[0]}</span>
+            <div class="formula-name">${f[1]}</div>
+            <div class="formula-math">${f[2]}</div>
+            <div class="formula-desc">${f[3]}</div>
+        </div>
+    `).join('') || '<p class="muted">Ничего не найдено.</p>';
+}
+
+/* КОНВЕРТЕР ЕДИНИЦ */
+
+const units={
+    length:{
+        'Метры (м)':1,
+        'Километры (км)':1000,
+        'Сантиметры (см)':0.01,
+        'Миллиметры (мм)':0.001,
+        'Микрометры (мкм)':0.000001,
+        'Мили':1609.344,
+        'Футы':0.3048,
+        'Дюймы':0.0254
+    },
+    mass:{
+        'Килограммы (кг)':1,
+        'Граммы (г)':0.001,
+        'Миллиграммы (мг)':0.000001,
+        'Тонны':1000,
+        'Фунты':0.45359237
+    },
+    time:{
+        'Секунды':1,
+        'Минуты':60,
+        'Часы':3600,
+        'Сутки':86400
+    },
+    speed:{
+        'м/с':1,
+        'км/ч':1/3.6,
+        'мили/ч':0.44704
+    },
+    area:{
+        'м²':1,
+        'см²':0.0001,
+        'км²':1000000,
+        'Гектары':10000
+    },
+    volume:{
+        'м³':1,
+        'Литры':0.001,
+        'Миллилитры':0.000001,
+        'см³':0.000001
+    },
+    pressure:{
+        'Паскали':1,
+        'Килопаскали':1000,
+        'Бары':100000,
+        'Атмосферы':101325
+    },
+    energy:{
+        'Джоули':1,
+        'Килоджоули':1000,
+        'Калории':4.184,
+        'Килокалории':4184,
+        'кВт·ч':3600000
+    },
+    power:{
+        'Ватты':1,
+        'Киловатты':1000,
+        'Мегаватты':1000000,
+        'Лошадиные силы':735.499
+    }
+};
+
+function updateUnits() {
+    const type=document.getElementById('convertType').value;
+    const from=document.getElementById('unitFrom');
+    const to=document.getElementById('unitTo');
+
+    from.innerHTML='';
+    to.innerHTML='';
+
+    let names=type==='temperature'
+        ? ['°C','°F','K']
+        : Object.keys(units[type]);
+
+    names.forEach((name,i)=>{
+        from.add(new Option(name,name));
+        to.add(new Option(name,name));
+    });
+
+    if(names.length>1) to.selectedIndex=1;
+
+    convert();
+}
+
+function convert() {
+    const type=document.getElementById('convertType').value;
+    const value=Number(document.getElementById('convertInput').value);
+    const from=document.getElementById('unitFrom').value;
+    const to=document.getElementById('unitTo').value;
+
+    if(!Number.isFinite(value)) {
+        document.getElementById('convertResult').textContent='Введите число';
+        return;
+    }
+
+    let result;
+
+    if(type==='temperature') {
+        let c=value;
+
+        if(from==='°F') c=(value-32)*5/9;
+        if(from==='K') c=value-273.15;
+
+        result=c;
+        if(to==='°F') result=c*9/5+32;
+        if(to==='K') result=c+273.15;
+    } else {
+        result=value*units[type][from]/units[type][to];
+    }
+
+    document.getElementById('convertResult').textContent=
+        Number(result.toPrecision(10))+' '+to;
+}
+
+/* ТАНКОВАЯ ИГРА */
+
+const gameCanvas=document.getElementById('gameCanvas');
+const gameCtx=gameCanvas.getContext('2d');
+
+let tank={x:280,y:340};
+let targets=[];
+let bullets=[];
+let score=0;
+let gameRunning=false;
+let gameTimer=null;
+
+function drawGame() {
+    const w=gameCanvas.width;
+    const h=gameCanvas.height;
+
+    gameCtx.clearRect(0,0,w,h);
+
+    gameCtx.fillStyle='#172c38';
+    gameCtx.fillRect(0,0,w,h);
+
+    gameCtx.strokeStyle='#294653';
+    gameCtx.lineWidth=1;
+
+    for(let x=0;x<w;x+=40) {
+        gameCtx.beginPath();
+        gameCtx.moveTo(x,0);
+        gameCtx.lineTo(x,h);
+        gameCtx.stroke();
+    }
+
+    for(let y=0;y<h;y+=40) {
+        gameCtx.beginPath();
+        gameCtx.moveTo(0,y);
+        gameCtx.lineTo(w,y);
+        gameCtx.stroke();
+    }
+
+    targets.forEach(t=>{
+        gameCtx.fillStyle='#ff7777';
+        gameCtx.beginPath();
+        gameCtx.arc(t.x,t.y,14,0,Math.PI*2);
+        gameCtx.fill();
+        gameCtx.fillStyle='#fff';
+        gameCtx.fillRect(t.x-3,t.y-3,6,6);
+    });
+
+    bullets.forEach(b=>{
+        gameCtx.fillStyle='#ffe18a';
+        gameCtx.beginPath();
+        gameCtx.arc(b.x,b.y,5,0,Math.PI*2);
+        gameCtx.fill();
+    });
+
+    gameCtx.fillStyle='#70e1c1';
+    gameCtx.fillRect(tank.x-17,tank.y-13,34,26);
+
+    gameCtx.fillStyle='#a8ffe9';
+    gameCtx.fillRect(tank.x-4,tank.y-25,8,25);
+
+    gameCtx.fillStyle='#fff';
+    gameCtx.font='13px sans-serif';
+    gameCtx.fillText('БАРАБУЛЬКА TANK',15,22);
+}
+
+function startGame() {
+    if(gameRunning) return;
+
+    gameRunning=true;
+    document.getElementById('gameStatus').textContent='Игра идёт';
+
+    gameTimer=setInterval(()=>{
+        if(!gameRunning) return;
+
+        if(Math.random()<0.035) {
+            targets.push({
+                x:25+Math.random()*550,
+                y:20
+            });
+        }
+
+        targets.forEach(t=>t.y+=1.3);
+        bullets.forEach(b=>b.y-=6);
+
+        bullets=bullets.filter(b=>b.y>0);
+
+        for(let i=targets.length-1;i>=0;i--) {
+            for(let j=bullets.length-1;j>=0;j--) {
+                const dx=targets[i].x-bullets[j].x;
+                const dy=targets[i].y-bullets[j].y;
+
+                if(Math.hypot(dx,dy)<20) {
+                    targets.splice(i,1);
+                    bullets.splice(j,1);
+                    score+=10;
+                    document.getElementById('score').textContent=score;
+                    break;
+                }
+            }
+        }
+
+        if(targets.some(t=>t.y>420)) {
+            stopGame();
+            return;
+        }
+
+        drawGame();
+    },30);
+}
+
+function stopGame() {
+    gameRunning=false;
+    clearInterval(gameTimer);
+    document.getElementById('gameStatus').textContent='Игра окончена';
+}
+
+function resetGame() {
+    stopGame();
+    score=0;
+    tank={x:280,y:340};
+    targets=[];
+    bullets=[];
+    document.getElementById('score').textContent='0';
+    document.getElementById('gameStatus').textContent='Готов';
+    drawGame();
+}
+
+function moveTank(dx,dy) {
+    tank.x=Math.max(20,Math.min(580,tank.x+dx*18));
+    tank.y=Math.max(30,Math.min(400,tank.y+dy*18));
+    drawGame();
+}
+
+function shoot() {
+    bullets.push({x:tank.x,y:tank.y-25});
+    drawGame();
+}
+
+document.addEventListener('keydown',e=>{
+    if(!document.getElementById('game').classList.contains('active')) return;
+
+    if(e.key==='ArrowLeft') moveTank(-1,0);
+    if(e.key==='ArrowRight') moveTank(1,0);
+    if(e.key==='ArrowUp') moveTank(0,-1);
+    if(e.key==='ArrowDown') moveTank(0,1);
+    if(e.code==='Space') {
+        e.preventDefault();
+        shoot();
+    }
+});
+
+/* ЗАПУСК */
+
+updateCircle();
+renderFormulas();
+updateUnits();
+drawGame();
+
+</script>
+</body>
+</html>
